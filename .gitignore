@@ -1,0 +1,50 @@
+# Dependencies, builds and tooling caches
+node_modules/
+dist/
+coverage/
+.npm-cache/
+.cache/
+*.tsbuildinfo
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+.npmrc
+.netrc
+.envrc
+.auth/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets/
+private-config/
+
+# Browser tests and local data
+playwright-report/
+test-results/
+browser-profiles/
+tmp/
+temp/
+exports/
+localStorage*.json
+local-storage*.json
+storage-export*.json
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.ldb
+
+# Logs, editors and operating systems
+*.log
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
