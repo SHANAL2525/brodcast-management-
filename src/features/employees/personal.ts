@@ -4,9 +4,9 @@ import { productionComplete, shootingProgress } from '../production/progress'
 import { canAct, type Action } from '../production/workflow'
 
 export const actionLabels: Record<Action, string> = {
-  shoot: 'Complete shooting', startEditing: 'Start editing', finishEditing: 'Complete editing',
-  preview: 'Complete preview', correct: 'Request corrections', approve: 'Approve programme',
-  telecast: 'Complete telecast handover', social: 'Complete social media handover', publish: 'Confirm publication',
+  shoot: 'Complete Shooting', startEditing: 'Start Editing', finishEditing: 'Finish Editing',
+  preview: 'Watch and Check Video', correct: 'Request Changes', approve: 'Approve Video',
+  telecast: 'Send to TV', social: 'Send to Social Media', publish: 'Confirm Video Uploaded',
 }
 
 export function personalTasks(programme: Programme, employee: Employee) {
@@ -22,13 +22,30 @@ export function personalTasks(programme: Programme, employee: Employee) {
   ]
 }
 
+const nextStep: Record<Action, string> = {
+  shoot: 'Mark a shoot as done', startEditing: 'Start editing', finishEditing: 'Finish editing',
+  preview: 'Watch and check the video', correct: 'Ask for changes', approve: 'Approve the programme',
+  telecast: 'Send to the TV team', social: 'Send to the social media team', publish: 'Confirm the video was uploaded',
+}
+
+export function readyActions(programme: Programme, employee: Employee) {
+  return (Object.keys(actionLabels) as Action[]).filter(action =>
+    action !== 'correct' && canAct(programme, employee, action))
+}
+
+export function workStatus(programme: Programme, employee: Employee): 'todo' | 'waiting' | 'finished' {
+  if (personalTasks(programme, employee).every(task => task.done)) return 'finished'
+  return readyActions(programme, employee).length ? 'todo' : 'waiting'
+}
+
 export function responsibility(programme: Programme, employee: Employee) {
-  if (employee.role === 'editor' && !shootingProgress(programme).done) return 'Waiting for shooting completion'
+  if (employee.role === 'editor' && !shootingProgress(programme).done) return 'Waiting for the producer to finish shooting.'
   if (employee.role === 'editor' && programme.production.editing.status === 'inProgress') return 'Editing in progress'
-  if (employee.role === 'socialMedia' && programme.production.socialHandover.status !== 'completed') return 'Waiting for social media handover'
-  const available = (Object.keys(actionLabels) as Action[]).filter(action => action !== 'correct' && canAct(programme, employee, action))
-  if (available.length) return available.map(action => actionLabels[action]).join(' · ')
-  return personalTasks(programme, employee).every(task => task.done) ? 'Personal work complete' : 'Waiting for another production stage'
+  if (employee.role === 'socialMedia' && programme.production.socialHandover.status !== 'completed') return 'Waiting for the producer to send the video.'
+  const available = readyActions(programme, employee)
+  if (available.includes('startEditing')) return nextStep.startEditing
+  if (available.length) return available.map(action => nextStep[action]).join(' or ')
+  return personalTasks(programme, employee).every(task => task.done) ? 'Your work is done' : 'Waiting for the next step'
 }
 
 export function programmesFor(data: BroadcastData, employee: Employee) {

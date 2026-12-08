@@ -2,9 +2,9 @@ import { LayoutDashboard, RadioTower, Settings2, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 const roles = [
-  { label: 'Admin', path: '/admin', icon: LayoutDashboard, description: 'Monitor production and payment alerts' },
-  { label: 'Overall', path: '/overall', icon: Settings2, description: 'Open programme and employee management' },
-  { label: 'Employee', path: '/employee', icon: Users, description: 'Choose an employee workspace' },
+  { label: 'Admin', path: '/admin', icon: LayoutDashboard, description: 'See which programmes are done, what is still in progress, and which payments need attention.' },
+  { label: 'Overall', path: '/overall', icon: Settings2, description: 'Add programmes, assign staff, plan shoots, and record payments.' },
+  { label: 'Employee', path: '/employee', icon: Users, description: 'Pick your profile and see what work you can do next.' },
 ]
 
 export function RoleSelection() {
@@ -25,7 +25,7 @@ export function RoleSelection() {
             </Link>
           ))}
         </nav>
-        <p className="text-xs text-neutral-600">Development role selection. Anyone with access to this app can open these workspaces.</p>
+        <p className="text-xs text-neutral-600">This is a demo. You can open any workspace without signing in.</p>
       </section>
     </div>
   )

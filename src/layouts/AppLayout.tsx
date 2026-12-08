@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useStore } from 'zustand'
 import { NotificationPanel } from '../features/admin/NotificationPanel'
 import { ProgrammeDetailDrawer } from '../features/admin/ProgrammeDetailDrawer'
@@ -10,6 +10,7 @@ import { notificationsFor } from '../features/notifications/recipients'
 import { useCurrentInstant } from '../shared/useCurrentInstant'
 import { storageKey } from '../storage/broadcastStorage'
 import { broadcastStore } from '../state/browserStore'
+import { EmployeeNavigation } from './EmployeeNavigation'
 import { Sidebar, type WorkspaceRole } from './Sidebar'
 import { Topbar } from './Topbar'
 
@@ -21,8 +22,8 @@ export interface AdminWorkspaceContext {
 type Panel = { kind: 'notifications' } | { kind: 'programme'; id: string }
 
 const locations: Record<string, string> = {
-  '/admin': 'Production monitor', '/overall': 'Dashboard', '/overall/programmes': 'Programmes',
-  '/overall/employees': 'Employees', '/overall/shooting': 'Shooting Schedules', '/overall/payments': 'Payments', '/overall/notifications': 'Notifications', '/employee': 'Employee profiles',
+  '/admin': 'Production monitor', '/overall': 'Home', '/overall/programmes': 'Programmes',
+  '/overall/employees': 'Employees', '/overall/shooting': 'Shooting Calendar', '/overall/payments': 'Payments', '/overall/notifications': 'Messages', '/employee': 'Employee profiles',
 }
 
 function checkStorage(event: StorageEvent) {
@@ -31,7 +32,6 @@ function checkStorage(event: StorageEvent) {
 
 export function AppLayout() {
   const { pathname } = useLocation()
-  const navigate = useNavigate()
   const role: WorkspaceRole = pathname.startsWith('/admin') ? 'Admin' : pathname.startsWith('/overall') ? 'Overall' : 'Employee'
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -62,6 +62,7 @@ export function AppLayout() {
   const unread = selectedEmployee && data
     ? notificationsFor(data.notifications, { kind: 'employee', employeeId: selectedEmployee.id }).filter(item => !item.readAt).length
     : notifications.filter(notification => !notification.readAt).length
+  const overallUnread = role === 'Overall' && data ? notificationsFor(data.notifications, { kind: 'overall' }).filter(item => !item.readAt).length : 0
   const programme = panel?.kind === 'programme' ? data?.programmes.find(item => item.id === panel.id) : undefined
   const locationLabel = locations[pathname.replace(/\/$/, '')] ?? (role === 'Employee' ? 'Employee dashboard' : 'Workspace')
 
@@ -91,12 +92,12 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen lg:flex">
-      <Sidebar role={role} collapsed={collapsed} mobileOpen={mobileOpen} closeMobile={() => setMobileOpen(false)} />
+      {selectedEmployee ? <EmployeeNavigation unread={unread} /> : <Sidebar role={role} overallUnread={overallUnread} collapsed={collapsed} mobileOpen={mobileOpen} closeMobile={() => setMobileOpen(false)} />}
       <div className="min-w-0 flex-1">
-        <Topbar role={role} locationLabel={locationLabel} collapsed={collapsed} mobileOpen={mobileOpen}
+        {!selectedEmployee && <Topbar role={role} locationLabel={locationLabel} collapsed={collapsed} mobileOpen={mobileOpen}
           toggleSidebar={() => setCollapsed(value => !value)} toggleMobile={() => setMobileOpen(value => !value)}
-          unread={unread} showNotifications={role === 'Admin' ? () => showPanel({ kind: 'notifications' }) : selectedEmployee ? () => navigate({ pathname, search: '?section=notifications' }) : undefined} />
-        <main className="p-3 sm:p-5 xl:p-6">
+          unread={unread} showNotifications={role === 'Admin' ? () => showPanel({ kind: 'notifications' }) : undefined} />}
+        <main className={selectedEmployee ? 'p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-6' : 'p-3 sm:p-5 xl:p-6'}>
           {showError}
           <Outlet context={{ now, openProgramme: (id: string) => showPanel({ kind: 'programme', id }) } satisfies AdminWorkspaceContext} />
         </main>

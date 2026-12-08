@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { stages, type Actor, type BroadcastData, type Programme } from '../../domain/models'
 import { formatBroadcastTime } from '../../shared/time'
@@ -9,7 +10,8 @@ import { productionComplete, shootingProgress } from '../production/progress'
 import { stageLabels } from '../production/stageLabels'
 import { ActivityTimeline } from './ActivityTimeline'
 
-const tabs = ['Overview', 'Shooting Records', 'Production Workflow', 'Payments', 'Activity History'] as const
+const adminTabs = [[0, 'Overview'], [1, 'Shooting Records'], [2, 'Production Workflow'], [3, 'Payments'], [4, 'Activity History']] as const
+const managementTabs = [[0, 'Overview'], [2, 'Production progress'], [1, 'Shooting calendar and records'], [5, 'Assigned team'], [3, 'Payments'], [4, 'History']] as const
 const time = (date?: string) => date ? formatBroadcastTime(date) : '—'
 
 function DetailList({ fields }: { fields: [string, ReactNode][] }) {
@@ -21,9 +23,10 @@ function DetailList({ fields }: { fields: [string, ReactNode][] }) {
   </dl>
 }
 
-export function ProgrammeDetailDrawer({ programme, data, now, onClose }: {
-  programme: Programme; data: BroadcastData; now: string; onClose: () => void
+export function ProgrammeDetailDrawer({ programme, data, now, onClose, management = false }: {
+  programme: Programme; data: BroadcastData; now: string; onClose: () => void; management?: boolean
 }) {
+  const tabs = management ? managementTabs : adminTabs
   const [activeTab, setActiveTab] = useState(0)
   const baseId = useId()
   const tabButtons = useRef<(HTMLButtonElement | null)[]>([])
@@ -41,12 +44,17 @@ export function ProgrammeDetailDrawer({ programme, data, now, onClose }: {
     const code = actor.kind === 'employee' ? actor.code ?? employee(actor.id)?.code : undefined
     return code ? `${actor.name} · ${code}` : actor.name
   }
+  const teamFields: [string, ReactNode][] = [
+    ['Producer', person(programme.assignments.producer.employeeId)],
+    ['Editor', person(programme.assignments.editor.employeeId)],
+    ['Social media', person(programme.assignments.socialMedia.employeeId)],
+  ]
   const corrections = history.filter(entry => entry.action === 'Corrections requested')
   const paymentStatuses = { nonPaid: 'Non-paid', paid: 'Fully paid', overdue: 'Overdue', partial: 'Partially paid', unpaid: 'Unpaid' }
 
   return <SlideOver title={programme.name} subtitle={`${programme.id} · ${programme.channel} · ${programme.type}`} onClose={onClose} wide>
     <div role="tablist" aria-label="Programme details" className="flex shrink-0 gap-1 overflow-x-auto border-b border-neutral-200 px-4 sm:px-6">
-      {tabs.map((tab, index) => <button key={tab} type="button" role="tab" id={`${baseId}-tab-${index}`}
+      {tabs.map(([, tab], index) => <button key={tab} type="button" role="tab" id={`${baseId}-tab-${index}`}
         aria-controls={`${baseId}-panel-${index}`} aria-selected={activeTab === index} tabIndex={activeTab === index ? 0 : -1}
         ref={element => { tabButtons.current[index] = element }}
         className="whitespace-nowrap border-b-2 border-transparent px-2 py-3 text-xs font-semibold text-neutral-600 aria-selected:border-red-700 aria-selected:text-red-800 focus-visible:outline-offset-[-3px] sm:text-sm"
@@ -62,24 +70,25 @@ export function ProgrammeDetailDrawer({ programme, data, now, onClose }: {
         }}>{tab}</button>)}
     </div>
     <div className="min-h-0 flex-1 overflow-auto">
-    {tabs.map((tab, index) => <section key={tab} id={`${baseId}-panel-${index}`} role="tabpanel"
+    {tabs.map(([panel, tab], index) => <section key={tab} id={`${baseId}-panel-${index}`} role="tabpanel"
       aria-labelledby={`${baseId}-tab-${index}`} hidden={index !== activeTab}
       tabIndex={0} className="space-y-5 p-5 focus-visible:outline-offset-[-3px] sm:p-6">
-    {index === activeTab && index === 0 && <>
+    {index === activeTab && panel === 0 && <>
       <DetailList fields={[
         ['Programme', programme.name], ['Programme ID', programme.id], ['Channel', programme.channel],
         ['Type', programme.type], ['Created', time(programme.createdAt)],
         ['Production status', productionComplete(programme) ? 'Completed' : 'Active'],
       ]} />
-      <h3 className="section-title">Assigned team</h3>
-      <DetailList fields={[
-        ['Producer', person(programme.assignments.producer.employeeId)],
-        ['Editor', person(programme.assignments.editor.employeeId)],
-        ['Social media', person(programme.assignments.socialMedia.employeeId)],
-      ]} />
+      {!management && <><h3 className="section-title">Assigned team</h3><DetailList fields={teamFields} /></>}
+      {management && <Link className="secondary-button inline-flex items-center" to={`?action=edit&id=${programme.id}`}>Edit Programme</Link>}
       {programme.notes && <p className="text-sm text-neutral-700">{programme.notes}</p>}
     </>}
-    {index === activeTab && index === 1 && <>
+    {index === activeTab && panel === 5 && <><DetailList fields={teamFields} /><Link className="secondary-button inline-flex items-center" to={`?action=edit&id=${programme.id}`}>Edit Programme</Link></>}
+    {index === activeTab && panel === 1 && <>
+      {management && <div className="flex flex-wrap gap-2">
+        <Link className="secondary-button inline-flex items-center" to={`/overall/shooting?filterProgramme=${programme.id}`}>Open Shooting Calendar</Link>
+        <Link className="secondary-button inline-flex items-center" to={`/overall/shooting?action=new&programme=${programme.id}`}>Book Shooting</Link>
+      </div>}
       <DetailList fields={[[ 'Planned shootings', progress.planned ], [ 'Completed shootings', progress.completed ]]} />
       {programme.shootings.length === 0 && <EmptyState title="No shooting records" />}
       {programme.shootings.map(shooting => <div key={shooting.id} className="space-y-2">
@@ -92,7 +101,7 @@ export function ProgrammeDetailDrawer({ programme, data, now, onClose }: {
         ]} />
       </div>)}
     </>}
-    {index === activeTab && index === 2 && <>
+    {index === activeTab && panel === 2 && <>
       <ol className="divide-y divide-neutral-200 rounded-md border border-neutral-200">
         {stages.map(stage => {
           const record = programme.production[stage]
@@ -115,7 +124,8 @@ export function ProgrammeDetailDrawer({ programme, data, now, onClose }: {
         <ActivityTimeline entries={corrections} employees={data.employees} />
       </>}
     </>}
-    {index === activeTab && index === 3 && <>
+    {index === activeTab && panel === 3 && <>
+      {management && balance.outstandingMinor > 0 && <Link className="secondary-button inline-flex items-center" to={`/overall/payments?action=new&programme=${programme.id}`}>Add Payment</Link>}
       <DetailList fields={[
         ['Payment type', programme.payment.type === 'paid' ? 'Paid programme' : 'Non-paid programme'],
         ['Status', paymentStatuses[balance.status]],
@@ -132,7 +142,7 @@ export function ProgrammeDetailDrawer({ programme, data, now, onClose }: {
         ['Notes', payment.notes ?? '—'],
       ]} />)}
     </>}
-    {index === activeTab && index === 4 && <ActivityTimeline entries={history} employees={data.employees} />}
+    {index === activeTab && panel === 4 && <ActivityTimeline entries={history} employees={data.employees} />}
     </section>)}
     </div>
   </SlideOver>

@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { useStore } from 'zustand'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { broadcastStore } from '../../state/browserStore'
-import { card, field, Field, OverallHeading } from '../overall/OverallUI'
+import { Field, OverallHeading } from '../overall/OverallUI'
+import { card, field } from '../overall/uiHelpers'
 import { employeeRoles, roleLabels } from '../overall/operations'
 import { EmployeeAvatar } from './EmployeeAvatar'
 
@@ -15,7 +16,7 @@ export function EmployeeEntry() {
     && `${employee.name} ${employee.code}`.toLowerCase().includes(search.trim().toLowerCase())) ?? []
   return <>
     <OverallHeading title="Employee profiles" />
-    <p className="mb-4 text-sm text-neutral-600">Choose a profile for temporary development access.</p>
+    <p className="mb-4 text-sm text-neutral-600">Pick your name to see your work. This demo does not use sign-in.</p>
     <div className="mb-4 grid gap-3 sm:max-w-2xl sm:grid-cols-2">
       <Field label="Search employee profiles"><input className={field} type="search" placeholder="Name or employee code" value={search} onChange={event => setSearch(event.target.value)} /></Field>
       <Field label="Role"><select aria-label="Filter employee profiles by role" className={field} value={role} onChange={event => setRole(event.target.value)}>

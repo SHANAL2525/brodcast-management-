@@ -11,22 +11,24 @@ Run `npm.cmd run dev` at the project root and open the address printed by Vite. 
 
 ## Overall
 
-1. Choose **Overall**. The dashboard links to programme creation, employee creation, payment recording, and shooting scheduling. The sidebar also opens each list and the notifications inbox.
-2. In **Employees**, add a profile, select its role and channels, and save. The app generates a permanent code. Open a profile to see assignments. Edit the active checkbox to activate or deactivate a profile.
-3. In **Programmes**, choose a channel and search by employee name or code for each assignment. Supply a shooting count and a local date and time for every shooting. Use **Edit** to update the programme. Open the programme name to review production history. After approval or distribution, the channel and production team are locked.
-4. In **Shooting Schedules**, add shootings or reschedule eligible pending records. Completed records are retained. Scheduling changes that would invalidate production are blocked.
-5. In **Payments**, open the ledger or record a transaction. The app rejects invalid amounts and overpayments. The agreed balance and the production status are independent.
-6. In **Notifications**, open the related programme or its payment history and mark alerts as read. Resolved payment reminders remain available as historical records.
+1. Choose **Overall**. **Home** shows your next shoots, late payments, and recent changes. Use **Add Programme**, **Add Employee**, **Book Shooting**, or **Add Payment** to get started. The sidebar opens the five management pages.
+2. In **Employees**, use the role buttons or search to find a person. Open **View Employee** for their assignments and work counts, or **Edit Profile** to make changes. Use **List** for a compact directory. When adding a profile, select its role and channels, then save. The app generates a permanent code. Open a profile to see assignments. Edit the active checkbox to activate or deactivate a profile.
+3. In **Programmes**, choose **Add Programme**. Open the form sections in order to enter programme details, choose the team, plan the shoots, and add payment information when needed. Search by employee name or code for each assignment. Supply a shooting count and a local date and time for every shooting. Use **Edit** to update the programme. Open the programme name to review production history. After approval or distribution, the channel and production team are locked.
+4. In **Shooting Calendar**, use Month, Week, Day, or List. Choose a date for the day's agenda. Choose an empty date or **Book Shooting** to open the booking form with that date filled in. Open a scheduled shoot for its producer, location, and notes. Use **Reschedule** when available. The calendar uses Sri Lanka time.
+5. In **Payments**, use the status buttons to focus on overdue, unpaid, or settled balances. Open **Payment History** for the ledger or **Add Payment** to record a transaction. **Table** offers a compact alternative to the cards. The app rejects invalid amounts and overpayments. The agreed balance and the production status are independent.
+6. In **Messages**, filter unread items, payment alerts, shooting, or production updates. Open a related record or mark a message as read. **Mark All as Read** updates only your Overall inbox. Resolved payment reminders remain available as historical records.
 
 ## Employee profiles
 
-Choose **Employee** and select an active profile. Use the role filter or search by name or code. Open **My Programmes** or **My Tasks** to find current assigned work. The bell opens notifications for this profile. Activity History shows actions performed by the selected employee.
+Choose **Employee** and select an active profile. Use the role filter or search by name or code. **Home** shows **My Work** in three groups. Start with **To Do**, expand **Waiting** to see what needs to happen first, or expand **Finished** to see work you have done. **My Programmes** lets you search and filter. **Messages** shows updates and links to assigned work. **My Profile** contains past work and the demo profile switch. On a phone, these four links sit at the bottom of the screen.
 
 - **Producer.** Complete each shooting and record the actual time and optional notes. After editing completes, record preview. Approve the programme or request corrections with a reason. After approval, confirm telecast handover and social media handover separately.
 - **Editor.** After all shootings complete, start or complete editing. Add an optional storage or file reference. A correction request opens the edit again. Resubmit it to send the producer a fresh preview notification.
 - **Social media employee.** After social media handover, open the programme and confirm publication. Enter the actual time and optionally a platform, notes, or HTTP/HTTPS links. Publication can be confirmed while TV handover is pending.
 
 Actual event times and action times are recorded separately. Inputs and displayed times use Sri Lanka time.
+
+Open a programme and start at **YOUR NEXT JOB**. The checklist shows progress. Open **Programme information**, **Production team**, **Previous work**, or **Notes** when you need more detail. Send or upload video outside this app, then record it here.
 
 ## Saving and switching tabs
 

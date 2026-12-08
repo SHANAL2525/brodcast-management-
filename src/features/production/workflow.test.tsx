@@ -5,7 +5,7 @@ import { createBroadcastStore } from '../../state/broadcastStore'
 import { createBroadcastStorage } from '../../storage/broadcastStorage'
 import { createSampleData } from '../../storage/sampleData'
 import { ProgrammeMatrix } from '../admin/ProgrammeMatrix'
-import { markPersonalRead, personalTasks, programmesFor } from '../employees/personal'
+import { markPersonalRead, personalTasks, programmesFor, workStatus } from '../employees/personal'
 import { saveProgramme, recordPayment, type ProgrammeInput } from '../overall/operations'
 import { refreshPaymentAlerts } from '../overall/paymentAlerts'
 import { paymentBalance } from '../payments/balance'
@@ -27,6 +27,17 @@ const runShoots = (data: BroadcastData) => programme(data).shootings.reduce((cur
   apply(current, team.producer, { action: 'shoot', shootingId: shooting.id }), data)
 
 describe('employee workflows', () => {
+  it('moves work between Waiting, To Do, and Finished based on real action eligibility', () => {
+    const editor = employeeForCode(start.employees, 'EDT-001')!
+    const producer = employeeForCode(start.employees, 'PRD-001')!
+    expect(workStatus(programme(start), producer)).toBe('todo')
+    expect(workStatus(programme(start), editor)).toBe('waiting')
+    const filmed = runShoots(start)
+    expect(workStatus(programme(filmed), editor)).toBe('todo')
+    const edited = apply(filmed, team.editor, { action: 'finishEditing' })
+    expect(workStatus(programme(edited), editor)).toBe('finished')
+  })
+
   it('resolves active profile codes and shows programmes by current internal employee ID', () => {
     const producer = employeeForCode(start.employees, ' prd-001 ')!
     expect(producer.id).toBe(team.producer)

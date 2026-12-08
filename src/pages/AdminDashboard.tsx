@@ -19,9 +19,9 @@ export function AdminDashboard() {
   const list = filterProgrammes(data.programmes, filters)
   const cards = [
     { label: 'Total programmes', value: statistics.total, icon: Clapperboard },
-    { label: 'Active programmes', value: statistics.active, icon: Activity },
-    { label: 'Production completed', value: statistics.completed, icon: CheckSquare },
-    { label: 'Payment alerts', value: statistics.alerts, icon: TriangleAlert },
+    { label: 'In progress', value: statistics.active, icon: Activity },
+    { label: 'Finished programmes', value: statistics.completed, icon: CheckSquare },
+    { label: 'Programmes with money due', value: statistics.alerts, icon: TriangleAlert },
   ]
   return <div className="space-y-4">
     <div>
@@ -32,14 +32,15 @@ export function AdminDashboard() {
       {cards.map(({ label, value, icon: Icon }) => <div key={label} className="flex items-start justify-between gap-1 rounded-md border border-neutral-200 bg-white px-3 py-3 sm:px-4">
         <div><dt className="text-xs font-semibold text-neutral-600 sm:text-sm">{label}</dt>
           <dd className="mt-1 text-2xl leading-tight font-semibold tabular-nums">{value}</dd></div>
-        <Icon size={17} aria-hidden="true" className={`mt-0.5 shrink-0 ${label === 'Payment alerts' ? 'text-amber-700' : 'text-neutral-500'}`} />
+        <Icon size={17} aria-hidden="true" className={`mt-0.5 shrink-0 ${label === 'Programmes with money due' ? 'text-amber-700' : 'text-neutral-500'}`} />
       </div>)}
     </dl>
     <section aria-labelledby="matrix-heading" className="min-w-0 rounded-md border border-neutral-200 bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
-        <h2 id="matrix-heading" className="text-base font-semibold">Programme matrix</h2>
+        <h2 id="matrix-heading" className="text-base font-semibold">Programme progress</h2>
         <p role="status" className="text-xs text-neutral-600 tabular-nums">Showing {list.length} of {statistics.total} programmes</p>
       </div>
+      <p className="px-4 pt-2 text-sm text-neutral-700">Red with a check means done. White means that step is still open.</p>
       <ProgrammeFilters filters={filters} setFilters={setFilters} />
       {statistics.total === 0
         ? <EmptyState title="No programmes available" />

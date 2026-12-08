@@ -28,6 +28,9 @@ private-config/
 playwright-report/
 test-results/
 browser-profiles/
+browser-tmp/
+playwright_chromiumdev_profile-*/
+playwright_artifacts-*/
 tmp/
 temp/
 exports/

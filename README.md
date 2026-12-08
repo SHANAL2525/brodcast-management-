@@ -73,7 +73,7 @@ Overall schedules shooting work. Actual production transitions belong to the cor
 
 - **Monitoring** — compact, responsive Admin matrix with seven production indicators, red and white completion states, shooting counts, filters, search, programme details, and activity history.
 - **Programme operations** — indoor and outdoor programmes for both channels, employee assignments, team reassignment where eligible, multiple shooting records, schedules, and rescheduling of eligible pending shootings.
-- **Personnel** — employee management, permanent codes, channel and role eligibility, activation, and searchable profile selection with personal programme and task dashboards.
+- **Personnel** — employee management, permanent codes, channel and role eligibility, activation, and searchable profile selection with a task-first employee Home.
 - **Production** — shooting completion, editing in progress and completion, producer preview, corrections and resubmission, approval, independent TV and social handovers, and manual publication records.
 - **Finance** — paid and non-paid programmes, partial and full payments, transaction history, outstanding balances, and overdue warnings.
 - **State and communication** — versioned LocalStorage, activity history, persistent role and employee notifications, read states, and stale-tab write protection.
@@ -111,20 +111,22 @@ Admin can mark its notifications read. Programme, production, employee, and paym
 
 ## H. Overall guide
 
+The Overall workspace opens on Home. Employees, Programmes, and Payments start in **Cards**. Switch to **List** or **Table** for a compact view. **Shooting Calendar** has Month, Week, Day, and List views. **Messages** includes unread, payment, shooting, and production filters.
+
 1. Choose **Overall**. The dashboard lists programme totals, active employees, upcoming shootings, balances, and recent activity and notifications.
 2. Open **Employees → Add Employee**. Provide identity and designation, role, at least one channel, and optional avatar or contact details. Saving a new profile allocates its permanent code. Use **Edit** to update a profile or change its active checkbox. Open the employee name to see assignments.
-3. Open **Programmes → Create Programme**. Choose the channel and type. Search by employee name or code for an eligible active producer, editor, and social media employee. Set the shooting count and scheduled local times. Add payment terms when applicable and save.
+3. Open **Programmes → Add Programme**. Choose the channel and type. Search by employee name or code for an eligible active producer, editor, and social media employee. Open the sections in order to enter details, choose the team, plan the shoots, and add payment terms. Save when the form is ready.
 4. Use **Edit** to change programme information and reassign eligible team members. Assignments and channel lock after approval or distribution. Removing a channel or changing a role on an employee profile requires resolving incompatible assignments first.
-5. Open **Shooting Schedules** to schedule a shooting or reschedule an eligible incomplete record. Completed records are preserved.
+5. Open **Shooting Calendar**. Choose a date to see all matching shoots or book one on an empty date. Open an event to see its details or reschedule an eligible incomplete record. Completed records are preserved.
 6. Open **Payments** to record a transaction and check amounts received, outstanding balances, deadlines, and payment history. The dashboard provides quick actions for all four creation workflows.
-7. Open **Notifications** to review and mark alerts read. Follow each available link to programme details or payment history.
+7. Open **Messages** to review alerts, mark one message or all messages as read, or open the related programme, shoot, or payment history. Follow each available link to programme details or payment history.
 
 ## I. Producer guide
 
 1. Choose **Employee** and open an active producer profile, such as `PRD-001` in the sample workspace.
-2. Use **My Programmes**, **My Tasks**, or an assignment notification to open a programme.
+2. Start in **My Work** on Home. Open a **To Do** programme, search **My Programmes**, or follow a message.
 3. Complete each assigned shooting and confirm its actual time and optional notes. Completing all required shootings notifies the editor.
-4. After editing completes, complete **Producer Preview**. Choose **Request corrections** with a reason or **Approve programme**. A corrected edit requires a fresh preview.
+4. After editing completes, complete **Watch and Check Video**. Choose **Request Changes** with a reason or **Approve Video**. A corrected edit requires a fresh preview.
 5. After approval, record **Telecast Handover** and **Social Media Handover** independently.
 
 ## J. Editor guide
@@ -137,7 +139,7 @@ Admin can mark its notifications read. Programme, production, employee, and paym
 ## K. Social media employee guide
 
 1. Choose an active social media employee profile, such as `SMD-001`, and view the assigned programme.
-2. Wait for social media handover, then open its notification or the programme and choose **Confirm publication**.
+2. Wait for social media handover, then open its notification or the programme and choose **Confirm Video Uploaded**.
 3. Record the publication time and optional notes, platform, and one HTTP or HTTPS URL per line. Available platform labels are Facebook, YouTube, Instagram, TikTok, and Other.
 
 This action records a manual confirmation. External social media publishing and video storage are outside the MVP.
@@ -279,11 +281,11 @@ Run `npm run build` before preview. Windows PowerShell accepts the same commands
 | `/overall` | Overall | Operations dashboard and quick actions |
 | `/overall/programmes` | Overall | Programme search, create/edit forms, team assignments, details |
 | `/overall/employees` | Overall | Employee search and filters, profiles, creation and editing |
-| `/overall/shooting` | Overall | Shooting schedules, new records, and eligible rescheduling |
+| `/overall/shooting` | Overall | Month, Week, Day, and List calendar, shooting details, booking, and eligible rescheduling |
 | `/overall/payments` | Overall | Balances, payment entry, and transaction history |
-| `/overall/notifications` | Overall | Operational inbox, read status, and related records |
+| `/overall/notifications` | Overall | Messages grouped by date, filters, individual and bulk read actions, and related records |
 | `/employee` | Employee | Search and choose an active development profile |
-| `/employee/:employeeCode` | Employee | Personal dashboard, programmes, tasks, inbox, activity, profile, and role-specific actions |
+| `/employee/:employeeCode` | Employee | Home with To Do, Waiting, and Finished work, plus My Programmes, Messages, My Profile, and role-specific actions |
 | `*` | Fallback | Page unavailable and a link to return to role selection |
 
 Temporary access is available through the role selector and direct URLs. There is no login or server-side session.
@@ -294,7 +296,7 @@ Temporary access is available through the role selector and direct URLs. There i
 | --- | --- |
 | TypeScript | Passed |
 | ESLint | Passed |
-| Vitest | 38 tests passed across 5 files |
+| Vitest | 43 tests passed across 6 files, including calendar and inbox regressions |
 | Vite production build | Passed |
 | Phase 1E browser acceptance | Full production workflow, Admin and Overall regressions, and storage failure scenarios passed in headless Chrome |
 | Phase 1E responsive checks | 1920, 1440, 1280, 768, and 390 px |
@@ -354,7 +356,7 @@ For proposed changes, describe the user-facing behavior, use fictional fixtures,
 
 ## Screenshots
 
-Captured locally in a fresh browser context using fictional records.
+Captured locally in a fresh browser context using fictional records. Employee navigation uses a sidebar on desktop and a bottom bar on phones.
 
 | Workspace | Screenshot |
 | --- | --- |
@@ -362,8 +364,18 @@ Captured locally in a fresh browser context using fictional records.
 | Admin | ![Admin production monitoring matrix](docs/screenshots/admin-dashboard.png) |
 | Programme detail | ![Read-only programme overview drawer](docs/screenshots/programme-detail.png) |
 | Overall | ![Overall operations dashboard](docs/screenshots/overall-dashboard.png) |
+| Programme cards | ![Overall programme cards](docs/screenshots/overall-programmes.png) |
+| Shooting calendar | ![Month calendar](docs/screenshots/overall-calendar-month.png) |
+| Calendar week | ![Week calendar and selected day agenda](docs/screenshots/overall-calendar-week.png) |
+| Shooting details | ![Selected shooting details](docs/screenshots/overall-shooting-details.png) |
+| Employee profile | ![Overall employee profile drawer](docs/screenshots/overall-employee-profile.png) |
+| Payment cards | ![Overall payments and financial summaries](docs/screenshots/overall-payments.png) |
+| Messages | ![Overall message inbox](docs/screenshots/overall-messages.png) |
+| Overall on a phone | ![Mobile shooting calendar](docs/screenshots/overall-mobile.png) |
 | Employee management | ![Employee management and search](docs/screenshots/employee-management.png) |
 | Programme creation | ![Create programme form](docs/screenshots/programme-creation.png) |
 | Producer | ![Personal producer dashboard](docs/screenshots/producer-dashboard.png) |
 | Editor | ![Personal editor dashboard](docs/screenshots/editor-dashboard.png) |
 | Social media employee | ![Personal social media employee dashboard](docs/screenshots/social-media-dashboard.png) |
+| Employee on a phone | ![Employee home with bottom navigation](docs/screenshots/employee-mobile.png) |
+| Next job on a phone | ![Next job and shooting checklist](docs/screenshots/employee-next-job-mobile.png) |

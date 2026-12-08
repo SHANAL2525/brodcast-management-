@@ -1,10 +1,15 @@
 import { TriangleAlert } from 'lucide-react'
-import { stages, type BroadcastData, type Programme } from '../../domain/models'
+import { stages, type BroadcastData, type Programme, type Stage } from '../../domain/models'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { shootingProgress } from '../production/progress'
 import { stageLabels } from '../production/stageLabels'
 import { paymentWarning, stageComplete } from './monitoring'
 import { ProductionStageIndicator } from './ProductionStageIndicator'
+
+const shortStageLabels: Record<Stage, string> = {
+  shooting: 'Shooting', editing: 'Editing', preview: 'Video Check', approval: 'Approval',
+  telecastHandover: 'Sent to TV', socialHandover: 'Sent to Social', socialUpload: 'Uploaded',
+}
 
 export function ShootingCounter({ programme }: { programme: Programme }) {
   const { completed, planned, done } = shootingProgress(programme)
@@ -27,7 +32,7 @@ export function ProgrammeMatrix({ programmes, payments, now, openProgramme }: {
         <thead>
           <tr>
             <th scope="col">Programme</th><th scope="col">Channel</th><th scope="col">Indoor / Outdoor</th>
-            {stages.map(stage => <th className="text-center" scope="col" key={stage}>{stageLabels[stage]}</th>)}
+            {stages.map(stage => <th className="text-center" scope="col" key={stage} aria-label={stageLabels[stage]} title={stageLabels[stage]}>{shortStageLabels[stage]}</th>)}
             <th scope="col" className="text-center">Payment<br />alert</th>
           </tr>
         </thead>

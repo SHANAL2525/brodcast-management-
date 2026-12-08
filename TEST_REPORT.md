@@ -54,6 +54,22 @@ All fixtures saved and reloaded successfully. The 500-programme fixture containe
 - Extended `src/state/broadcastStore.test.ts`, `src/features/overall/operations.test.ts`, and `src/features/production/workflow.test.tsx`.
 - Created `USER_GUIDE.md`, `TEST_REPORT.md`, `KNOWN_LIMITATIONS.md`, and `FUTURE_DEVELOPMENT.md`. Updated `README.md`, `PROJECT_REQUIREMENTS.md`, `DEVELOPMENT_CHECKLIST.md`, and `ARCHITECTURE.md`.
 
+## Task-first redesign verification
+
+Verified on 2026-12-08. TypeScript, ESLint, the production build, and all 39 Vitest tests passed. The new regression test covers programme movement between Waiting, To Do, and Finished.
+
+In headless Chrome, an isolated fictional programme went through the grouped Overall creation form, shooting, editing, corrections, resubmission, fresh approval, independent handovers, and publication. The run checked employee messages, the Admin indicators, payment independence, reload persistence, and access restrictions. Employee programme details were checked at 1440, 1280, 768, and 390 px. Desktop and phone screenshots were captured with fictional data. Stakeholder review and usability testing with first-time users remain pending.
+
+## Overall workspace redesign verification
+
+Verified on 2026-12-08. TypeScript, ESLint, all 43 Vitest tests, and the production build passed. No new dependencies were added.
+
+- Headless Chrome loaded all six Overall pages at 1920, 1440, 1280, 768, and 390 px with no horizontal page overflow. The Overall walkthrough recorded no Vite or browser console errors.
+- Verified Month, Week, Day, and List, period navigation, Today, date selection, multiple shoots, additional-event counts, calendar filters, event details, keyboard booking, rescheduling, reload persistence, and the phone agenda.
+- Verified employee role filters, list and card actions, profile editing, assignments, programme filters and drawers, keyboard tabs, payment filters, transaction recording and history, message links, and persistent read state.
+- Reran the employee workflow on Vite through all seven production stages and checked the read-only Admin indicators, independent handovers, payment balance, and persisted messages. Overall shooting and production messages opened the related records.
+- Captured the six Overall pages and five additional views using isolated fictional data. Manual stakeholder review, first-time user testing, and physical-device verification remain pending.
+
 ## Coverage limits
 
 Cross-browser rendering, physical devices, screen-reader testing, production deployment, long-running datasets beyond 500 programmes, and exactly simultaneous cross-tab writes were unverified. The browser walkthroughs covered the priority flows, rather than every possible optional field combination or every assistive technology. The application remains browser-local and suitable for fictional-data demonstrations.
