@@ -1,6 +1,5 @@
 import { Search } from 'lucide-react'
 import { useId } from 'react'
-import { channels } from '../../domain/models'
 import { emptyFilters, type Filters } from './monitoring'
 
 export function ProgrammeFilters({ filters, setFilters }: { filters: Filters; setFilters: (values: Filters) => void }) {
@@ -14,13 +13,6 @@ export function ProgrammeFilters({ filters, setFilters }: { filters: Filters; se
           <input className="field w-full pl-8" placeholder="Search by name or ID" type="search" value={filters.search}
             onChange={event => setFilters({ ...filters, search: event.target.value })} />
         </span>
-      </label>
-      <label>
-        <span id={`${filterId}-0`} className="filter-label">Channel</span>
-        <select aria-labelledby={`${filterId}-0`} className="field" value={filters.channel} onChange={event => setFilters({ ...filters, channel: event.target.value as Filters['channel'] })}>
-          <option value="">All channels</option>
-          {channels.map(channel => <option key={channel}>{channel}</option>)}
-        </select>
       </label>
       <label>
         <span id={`${filterId}-1`} className="filter-label">Programme type</span>

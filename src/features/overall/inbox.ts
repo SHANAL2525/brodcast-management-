@@ -14,8 +14,8 @@ export function messageGroup(item: Notification, today: string) {
   return sent === today ? 'Today' : sent === addDays(today, -1) ? 'Yesterday' : 'Earlier'
 }
 
-export function markOverallRead(data: Readonly<BroadcastData>, at: string, id?: string): BroadcastData {
-  if (!data.notifications.some(item => item.recipient.kind === 'overall' && !item.readAt && (!id || item.id === id))) return data
+export function markOverallRead(data: Readonly<BroadcastData>, at: string, id?: string, visibleIds?: ReadonlySet<string>): BroadcastData {
+  if (!data.notifications.some(item => item.recipient.kind === 'overall' && !item.readAt && (!id || item.id === id) && (!visibleIds || visibleIds.has(item.id)))) return data
   return { ...data, notifications: data.notifications.map(item =>
-    item.recipient.kind === 'overall' && !item.readAt && (!id || item.id === id) ? { ...item, readAt: at } : item) }
+    item.recipient.kind === 'overall' && !item.readAt && (!id || item.id === id) && (!visibleIds || visibleIds.has(item.id)) ? { ...item, readAt: at } : item) }
 }

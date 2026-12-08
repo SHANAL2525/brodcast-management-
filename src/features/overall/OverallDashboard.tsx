@@ -1,10 +1,9 @@
 import { ArrowRight, Bell, CalendarDays, CircleCheck, Clapperboard, CreditCard, Film, MapPin, UserPlus, Users, Wallet } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useStore } from 'zustand'
+import { useChannelData } from '../../state/channelData'
 import { broadcastDate, formatBroadcastTime } from '../../shared/time'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { useCurrentInstant } from '../../shared/useCurrentInstant'
-import { broadcastStore } from '../../state/browserStore'
 import { notificationsFor } from '../notifications/recipients'
 import { paymentBalance } from '../payments/balance'
 import { productionComplete } from '../production/progress'
@@ -20,7 +19,7 @@ const actions = [
 ] as const
 
 export function OverallDashboard() {
-  const data = useStore(broadcastStore, state => state.data)
+  const data = useChannelData()
   const now = useCurrentInstant()
   if (!data) return <EmptyState title="Programme and employee records are unavailable" />
   const today = broadcastDate(now)

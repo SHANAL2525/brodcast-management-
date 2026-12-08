@@ -49,7 +49,7 @@ export function responsibility(programme: Programme, employee: Employee) {
 }
 
 export function programmesFor(data: BroadcastData, employee: Employee) {
-  return employee.active ? assignedProgrammes(data.programmes, employee.id) : []
+  return employee.active ? assignedProgrammes(data.programmes, employee.id).filter(programme => employee.channels.includes(programme.channel)) : []
 }
 
 export function filterPersonal(programmes: Programme[], employee: Employee, search: string, channel: string, task: string, status: string) {
@@ -61,11 +61,11 @@ export function filterPersonal(programmes: Programme[], employee: Employee, sear
   )
 }
 
-export function markPersonalRead(data: Readonly<BroadcastData>, employeeId: string, at: string, notificationId?: string): BroadcastData {
+export function markPersonalRead(data: Readonly<BroadcastData>, employeeId: string, at: string, notificationId?: string, visibleIds?: ReadonlySet<string>): BroadcastData {
   if (!data.employees.some(item => item.id === employeeId && item.active)) throw new Error('Select an active employee profile.')
   let changed = false
   const notifications = data.notifications.map(item => {
-    if (item.recipient.kind !== 'employee' || item.recipient.employeeId !== employeeId || item.readAt || (notificationId && item.id !== notificationId)) return item
+    if (item.recipient.kind !== 'employee' || item.recipient.employeeId !== employeeId || item.readAt || (notificationId && item.id !== notificationId) || (visibleIds && !visibleIds.has(item.id))) return item
     changed = true
     return { ...item, readAt: at }
   })

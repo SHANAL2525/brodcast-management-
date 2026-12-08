@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useStore } from 'zustand'
+import { useChannelData } from '../../state/channelData'
 import { broadcastDate, formatBroadcastTime } from '../../shared/time'
 import { SlideOver } from '../../shared/ui/SlideOver'
 import { EmptyState } from '../../shared/ui/EmptyState'
-import { channels } from '../../domain/models'
 import { useCurrentInstant } from '../../shared/useCurrentInstant'
 import { calendarDate } from '../../shared/validation'
 import { broadcastStore } from '../../state/browserStore'
@@ -18,7 +17,7 @@ import { ShootingCalendar } from './ShootingCalendar'
 import { productionLocked, saveShooting } from './operations'
 
 export function ShootingPage() {
-  const data = useStore(broadcastStore, state => state.data)
+  const data = useChannelData()
   const modal = useOverallAction()
   const [params] = useSearchParams()
   const now = useCurrentInstant()
@@ -26,7 +25,6 @@ export function ShootingPage() {
   const requestedDate = params.get('date') ?? ''
   const [day, setDay] = useState(() => calendarDate(requestedDate) ? requestedDate : today)
   const [view, setView] = useState<CalendarView>('month')
-  const [channel, setChannel] = useState('')
   const [producer, setProducer] = useState('')
   const [programmeFilter, setProgrammeFilter] = useState(params.get('filterProgramme') ?? '')
   const [status, setStatus] = useState('')
@@ -35,16 +33,18 @@ export function ShootingPage() {
   const editing = modal.action === 'edit' ? selected?.shootings.find(item => item.id === modal.entryId) : undefined
   const rows = scheduleEvents(data.programmes, now)
   const event = rows.find(item => item.shooting.id === modal.entryId && item.programme.id === modal.programmeId)
+  const producerOptions = data.employees.filter(person => person.role === 'producer' || rows.some(event => event.shooting.producerId === person.id))
+  const currentProducer = producerOptions.some(person => person.id === producer) ? producer : ''
+  const currentProgramme = data.programmes.some(programme => programme.id === programmeFilter) ? programmeFilter : ''
   const visible = rows.filter(({ programme, shooting, status: shootingStatus }) =>
-    (!channel || programme.channel === channel) && (!producer || shooting.producerId === producer)
-    && (!programmeFilter || programme.id === programmeFilter) && (!status || shootingStatus === status))
+    (!currentProducer || shooting.producerId === currentProducer)
+    && (!currentProgramme || programme.id === currentProgramme) && (!status || shootingStatus === status))
   const producerName = (id: string) => data.employees.find(person => person.id === id)?.name
   return <>
     <OverallHeading title="Shooting Calendar" description="See when each shoot is planned and who is responsible." action={<OverallAction to={`?action=new&date=${day}`}>Book Shooting</OverallAction>} />
     <div className="mb-4 grid grid-cols-2 gap-2.5 rounded-xl border border-neutral-200 bg-white p-3 xl:grid-cols-4">
-      <Field label="Channel"><select aria-label="Filter calendar by channel" className={field} value={channel} onChange={event => setChannel(event.target.value)}><option value="">All channels</option>{channels.map(item => <option key={item}>{item}</option>)}</select></Field>
-      <Field label="Producer"><select aria-label="Filter calendar by producer" className={field} value={producer} onChange={event => setProducer(event.target.value)}><option value="">All producers</option>{data.employees.filter(person => person.role === 'producer' || rows.some(event => event.shooting.producerId === person.id)).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></Field>
-      <Field label="Programme"><select aria-label="Filter calendar by programme" className={field} value={programmeFilter} onChange={event => setProgrammeFilter(event.target.value)}><option value="">All programmes</option>{data.programmes.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></Field>
+      <Field label="Producer"><select aria-label="Filter calendar by producer" className={field} value={currentProducer} onChange={event => setProducer(event.target.value)}><option value="">All producers</option>{producerOptions.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></Field>
+      <Field label="Programme"><select aria-label="Filter calendar by programme" className={field} value={currentProgramme} onChange={event => setProgrammeFilter(event.target.value)}><option value="">All programmes</option>{data.programmes.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></Field>
       <Field label="Shooting status"><select aria-label="Filter calendar by status" className={field} value={status} onChange={event => setStatus(event.target.value)}><option value="">All statuses</option>{Object.entries(shootingLabels).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></Field>
     </div>
     <ShootingCalendar view={view} changeView={setView} selected={day} selectDate={setDay} today={today} events={visible} producerName={producerName} />

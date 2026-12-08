@@ -1,7 +1,7 @@
 import { UserRound, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useStore } from 'zustand'
+import { useChannelData } from '../../state/channelData'
 import { channels, type Channel, type Employee, type EmployeeRole } from '../../domain/models'
 import { formatBroadcastTime } from '../../shared/time'
 import { EmptyState } from '../../shared/ui/EmptyState'
@@ -29,18 +29,17 @@ function Avatar({ employee }: { employee: Employee }) {
 }
 
 export function EmployeesPage() {
-  const data = useStore(broadcastStore, state => state.data)
+  const data = useChannelData()
   const modal = useOverallAction()
   const [search, setSearch] = useState('')
   const [role, setRole] = useState<(typeof roleTabs)[number][0]>('')
   const [view, setView] = useState<'cards' | 'list'>('cards')
-  const [channel, setChannel] = useState('')
   const [status, setStatus] = useState('')
   if (!data) return <EmptyState title="Employee data unavailable" />
   const selected = data.employees.find(item => item.id === modal.entryId)
   const list = data.employees.filter(employee =>
     `${employee.name} ${employee.code} ${employee.designation}`.toLowerCase().includes(search.trim().toLowerCase())
-    && (!role || employee.role === role) && (!channel || employee.channels.some(item => item === channel))
+    && (!role || employee.role === role)
     && (!status || employee.active === (status === 'active')),
   )
   const workload = (employee: Employee) => {
@@ -61,9 +60,6 @@ export function EmployeesPage() {
         <ChoiceBar label="Directory view" selected={view} choose={setView} choices={views} /></div>
       <div className="grid gap-3 rounded-xl border border-neutral-200 bg-white p-3 sm:grid-cols-3">
         <Field label="Search employees"><input className={field} type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Name, code or designation" /></Field>
-        <Field label="Television channel"><select aria-label="Filter by channel" className={field} value={channel} onChange={event => setChannel(event.target.value)}>
-          <option value="">All channels</option>{channels.map(item => <option key={item}>{item}</option>)}
-        </select></Field>
         <Field label="Status"><select aria-label="Filter by active status" className={field} value={status} onChange={event => setStatus(event.target.value)}>
           <option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option>
         </select></Field>

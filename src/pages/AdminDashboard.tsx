@@ -1,17 +1,16 @@
 import { Activity, CheckSquare, Clapperboard, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import { useStore } from 'zustand'
+import { useChannelData } from '../state/channelData'
 import { ProgrammeFilters } from '../features/admin/ProgrammeFilters'
 import { ProgrammeMatrix } from '../features/admin/ProgrammeMatrix'
 import { dashboardStatistics, emptyFilters, filterProgrammes } from '../features/admin/monitoring'
 import type { AdminWorkspaceContext } from '../layouts/AppLayout'
 import { EmptyState } from '../shared/ui/EmptyState'
-import { broadcastStore } from '../state/browserStore'
 
 export function AdminDashboard() {
   const { now, openProgramme } = useOutletContext<AdminWorkspaceContext>()
-  const data = useStore(broadcastStore, state => state.data)
+  const data = useChannelData()
   const [filters, setFilters] = useState(emptyFilters)
   if (!data) return <EmptyState title="Production data unavailable" />
 

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Check, Circle, TriangleAlert } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useStore } from 'zustand'
+import { useChannelData } from '../../state/channelData'
+import { useChannelPreference } from '../../state/channelPreference'
 import { channels, stages, type BroadcastData, type Channel, type EmployeeRole, type Programme } from '../../domain/models'
 import { ActivityTimeline } from '../admin/ActivityTimeline'
 import { stageComplete } from '../admin/monitoring'
@@ -44,7 +46,8 @@ function AssignmentField({ role, channel, data, initial }: {
 }
 
 function ProgrammeForm({ data, programme, close }: { data: BroadcastData; programme?: Programme; close: () => void }) {
-  const [channel, setChannel] = useState<Channel>(programme?.channel ?? channels[0])
+  const scope = useChannelPreference(state => state.scope)
+  const [channel, setChannel] = useState<Channel>(programme?.channel ?? (scope === 'both' ? channels[0] : scope))
   const [paid, setPaid] = useState(programme?.payment.type === 'paid')
   const [shootingCount, setShootingCount] = useState('1')
   const count = Number(shootingCount)
@@ -147,20 +150,20 @@ function ProgrammeCard({ programme, data, now }: { programme: Programme; data: B
 }
 
 export function ProgrammesPage() {
-  const data = useStore(broadcastStore, state => state.data)
+  const data = useChannelData()
+  const workspace = useStore(broadcastStore, state => state.data)
   const modal = useOverallAction()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<(typeof programmeStatuses)[number][0]>('')
   const [view, setView] = useState<'cards' | 'table'>('cards')
-  const [channel, setChannel] = useState('')
   const [type, setType] = useState('')
   const [payment, setPayment] = useState('')
   const [params] = useSearchParams()
   const now = useCurrentInstant()
-  if (!data) return <EmptyState title="Programme data unavailable" />
+  if (!data || !workspace) return <EmptyState title="Programme data unavailable" />
   const selected = data.programmes.find(item => item.id === modal.entryId)
   const programmes = data.programmes.filter(item => `${item.name} ${item.id} ${item.channel}`.toLowerCase().includes(search.trim().toLowerCase())
-    && (!status || productionComplete(item) === (status === 'complete')) && (!channel || item.channel === channel)
+    && (!status || productionComplete(item) === (status === 'complete'))
     && (!type || item.type === type) && (!payment || paymentBalance(item, data.payments, now).status === payment))
   return <>
     <OverallHeading title="Programmes" description="See progress, find your team, and manage each programme." action={<OverallAction to="?action=new">Add Programme</OverallAction>} />
@@ -173,7 +176,6 @@ export function ProgrammesPage() {
       <div className="grid gap-3 rounded-xl border border-neutral-200 bg-white p-3 sm:grid-cols-2 xl:grid-cols-4"><Field label="Search programmes">
         <input type="search" value={search} className={field} onChange={event => setSearch(event.target.value)} placeholder="Name, ID or channel" />
       </Field>
-        <Field label="Channel"><select aria-label="Filter programmes by channel" className={field} value={channel} onChange={event => setChannel(event.target.value)}><option value="">All channels</option>{channels.map(item => <option key={item}>{item}</option>)}</select></Field>
         <Field label="Type"><select aria-label="Filter programmes by type" className={field} value={type} onChange={event => setType(event.target.value)}><option value="">Indoor and outdoor</option><option>Indoor</option><option>Outdoor</option></select></Field>
         <Field label="Payment status"><select aria-label="Filter programmes by payment status" className={field} value={payment} onChange={event => setPayment(event.target.value)}>{paymentChoices.map(([key, title]) => <option key={key} value={key}>{key ? title : 'All payment statuses'}</option>)}</select></Field>
       </div>
@@ -198,6 +200,6 @@ export function ProgrammesPage() {
     </section>
     {modal.action === 'view' && selected && <ProgrammeDetailDrawer programme={selected} data={data} now={now} onClose={modal.close} management />}
     {(modal.action === 'new' || (modal.action === 'edit' && selected)) &&
-      <ProgrammeForm key={selected?.id ?? 'new'} data={data} programme={selected} close={modal.close} />}
+      <ProgrammeForm key={selected?.id ?? 'new'} data={workspace} programme={selected} close={modal.close} />}
   </>
 }

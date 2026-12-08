@@ -20,6 +20,12 @@ Overall uses dedicated routes for programmes, employees, shooting schedules, pay
 
 The Overall calendar projects shooting records onto civil date keys in Asia/Colombo. Calendar navigation uses date-only arithmetic and event status comes from the scheduled and completed timestamps. Directory, programme, and payment views derive filters and summaries from the same snapshot. The messages inbox updates read state only for the Overall recipient. The layout and calendar use the existing React and Tailwind stack.
 
+## Global channel scope and payment collection
+
+A Zustand preference stores the selected channel under a separate LocalStorage key. UI selectors project the existing snapshot by programme channel and employee channel membership. Transactions, programme activity, and notices follow the related programme. Notices with no programme reference remain global; notices with unknown programme IDs remain visible in Both Channels only. Views apply role and assignment rules after projection. Commands still validate and write against the full snapshot.
+
+Payment collection summaries and categories use the existing integer minor-unit ledger. Recording a transaction and reconciling payment warnings run together through the existing persistence commit. Bulk read actions check recipient and the displayed message IDs.
+
 ## Employee production workflow
 
 The profile selector resolves active employee codes to stable internal IDs. A personal workspace selects current programmes and notifications by those internal IDs and filters historical activity by actor ID. The employee page renders production data and leaves management and payment records out of its detail view.

@@ -25,6 +25,8 @@ A browser-based workspace for television programme production, employee assignme
 
 ## A. Project overview
 
+Use **Show channel** to choose **Both Channels**, **APLUS TV**, or **CHANNEL ONE**. The choice stays active across workspaces and after refresh. It scopes lists, totals, calendars, employee workloads, and messages without changing stored records or permissions.
+
 | | Current scope |
 | --- | --- |
 | Channels | APLUS TV and CHANNEL ONE |
@@ -149,6 +151,8 @@ This action records a manual confirmation. External social media publishing and 
 Codes such as `PRD-001`, `EDT-001`, and `SMD-001` are allocated from persisted per-role counters. An existing profile retains its code through edits and deactivation. The employee route resolves a code to an active profile, and assignments use the employee's stable internal ID. Deactivating a profile preserves its code, history, and existing assignments. It removes the profile from selection and new assignment options. Reassignment changes current programme visibility while preserving prior activity and notifications.
 
 ## M. Payment management
+
+**To Collect** is the default in Overall Payments. It includes every programme with a balance still due, with overdue items first. Use **Overdue**, **Fully Paid**, **Non-paid**, or **All Payments** to switch views. The collection overview compares channel totals when both channels are selected. **Add Payment** previews the remaining balance, and **Pay Full Remaining Amount** fills the exact balance for you to review before saving.
 
 Non-paid programmes carry no amount due. Paid programmes have an agreed LKR amount and a Sri Lanka calendar due date. Overall records positive transactions, which are summed to calculate total received and outstanding. The system rejects invalid amounts, zero or negative payments, overpayments, transactions on non-paid programmes, and dates in the future. Existing payments are retained when editing terms, and agreed amounts cannot fall below the sum already received.
 
@@ -296,7 +300,7 @@ Temporary access is available through the role selector and direct URLs. There i
 | --- | --- |
 | TypeScript | Passed |
 | ESLint | Passed |
-| Vitest | 43 tests passed across 6 files, including calendar and inbox regressions |
+| Vitest | 50 tests passed across 7 files, including channel scope and payment collection regressions |
 | Vite production build | Passed |
 | Phase 1E browser acceptance | Full production workflow, Admin and Overall regressions, and storage failure scenarios passed in headless Chrome |
 | Phase 1E responsive checks | 1920, 1440, 1280, 768, and 390 px |
@@ -372,6 +376,16 @@ Captured locally in a fresh browser context using fictional records. Employee na
 | Payment cards | ![Overall payments and financial summaries](docs/screenshots/overall-payments.png) |
 | Messages | ![Overall message inbox](docs/screenshots/overall-messages.png) |
 | Overall on a phone | ![Mobile shooting calendar](docs/screenshots/overall-mobile.png) |
+| Both channels | ![Dashboard for both channels](docs/screenshots/channel-overall-both.png) |
+| APLUS TV | ![Dashboard scoped to APLUS TV](docs/screenshots/channel-overall-aplus.png) |
+| CHANNEL ONE | ![Dashboard scoped to CHANNEL ONE](docs/screenshots/channel-overall-channel-one.png) |
+| Admin channel view | ![Admin matrix scoped to APLUS TV](docs/screenshots/channel-admin-aplus.png) |
+| Calendar channel view | ![Calendar scoped to CHANNEL ONE](docs/screenshots/channel-calendar-one.png) |
+| Payment collection | ![Payment dashboard and channel comparison](docs/screenshots/channel-payment-dashboard.png) |
+| Overdue payments | ![Overdue payment cards](docs/screenshots/channel-payment-overdue.png) |
+| Payment detail | ![Payment history and balance](docs/screenshots/channel-payment-detail.png) |
+| Add payment | ![Payment amount and remaining balance preview](docs/screenshots/channel-payment-add.png) |
+| Channel selector on a phone | ![Mobile channel selector](docs/screenshots/channel-mobile-selector.png) |
 | Employee management | ![Employee management and search](docs/screenshots/employee-management.png) |
 | Programme creation | ![Create programme form](docs/screenshots/programme-creation.png) |
 | Producer | ![Personal producer dashboard](docs/screenshots/producer-dashboard.png) |

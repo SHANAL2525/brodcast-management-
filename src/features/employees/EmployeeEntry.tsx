@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useStore } from 'zustand'
+import { useChannelData } from '../../state/channelData'
 import { EmptyState } from '../../shared/ui/EmptyState'
-import { broadcastStore } from '../../state/browserStore'
 import { Field, OverallHeading } from '../overall/OverallUI'
 import { card, field } from '../overall/uiHelpers'
 import { employeeRoles, roleLabels } from '../overall/operations'
 import { EmployeeAvatar } from './EmployeeAvatar'
 
 export function EmployeeEntry() {
-  const data = useStore(broadcastStore, state => state.data)
+  const data = useChannelData()
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('')
   const active = data?.employees.filter(employee => employee.active && (!role || employee.role === role)

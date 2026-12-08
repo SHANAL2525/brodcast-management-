@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useStore } from 'zustand'
-import { channels, type BroadcastData, type Employee, type Programme } from '../../domain/models'
+import type { BroadcastData, Employee, Programme } from '../../domain/models'
 import { formatBroadcastTime } from '../../shared/time'
 import { EmptyState } from '../../shared/ui/EmptyState'
+import { useChannelData } from '../../state/channelData'
+import { useChannelPreference } from '../../state/channelPreference'
 import { broadcastStore } from '../../state/browserStore'
 import { ActivityTimeline } from '../admin/ActivityTimeline'
 import { notificationsFor } from '../notifications/recipients'
@@ -75,14 +77,15 @@ function WorkGroups({ programmes, employee, link }: Parameters<typeof ProgrammeC
 function PersonalWorkspace({ data, employee }: { data: BroadcastData; employee: Employee }) {
   const [params, setParams] = useSearchParams()
   const [search, setSearch] = useState('')
-  const [channel, setChannel] = useState('')
   const [task, setTask] = useState('')
   const [status, setStatus] = useState('')
   const [notice, setNotice] = useState('')
   const section = params.get('section') ?? 'dashboard'
+  const scope = useChannelPreference(state => state.scope)
+  const supported = scope === 'both' || employee.channels.includes(scope)
   const programmes = programmesFor(data, employee)
   const selected = programmes.find(item => item.id === params.get('programme'))
-  const visible = filterPersonal(programmes, employee, search, channel, task, status)
+  const visible = filterPersonal(programmes, employee, search, '', task, status)
   const tasks = programmes.flatMap(programme => personalTasks(programme, employee).map(task => ({ programme, ...task })))
   const notifications = notificationsFor(data.notifications, { kind: 'employee', employeeId: employee.id }).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const unread = notifications.filter(item => !item.readAt).length
@@ -91,7 +94,7 @@ function PersonalWorkspace({ data, employee }: { data: BroadcastData; employee: 
   const link = (id: string) => `?section=${section}&programme=${encodeURIComponent(id)}`
   const notifyRead = (id?: string) => {
     try {
-      broadcastStore.commit(current => markPersonalRead(current, employee.id, new Date().toISOString(), id))
+      broadcastStore.commit(current => markPersonalRead(current, employee.id, new Date().toISOString(), id, new Set(notifications.map(item => item.id))))
       setNotice('')
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Unable to save the notification.')
@@ -107,6 +110,7 @@ function PersonalWorkspace({ data, employee }: { data: BroadcastData; employee: 
       </div>
     </header>
 
+    {!supported && <p className="rounded-lg border border-neutral-200 bg-white p-4 text-sm text-neutral-700">This profile has no work for {scope}. Choose a channel listed in the profile to see assigned programmes.</p>}
     {section === 'dashboard' && <>
       <dl className="grid grid-cols-3 gap-2">{[
         ['My Programmes', programmes.length], ['Work To Do', tasks.filter(task => !task.done).length],
@@ -120,8 +124,6 @@ function PersonalWorkspace({ data, employee }: { data: BroadcastData; employee: 
       <h2 className="section-title">My programmes</h2>
       <div className={`${card} grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-4`}>
         <Field label="Search assigned programmes"><input type="search" className={field} value={search} onChange={event => setSearch(event.target.value)} placeholder="Programme name or ID" /></Field>
-        <Field label="Channel"><select aria-label="Programme channel filter" className={field} value={channel} onChange={event => setChannel(event.target.value)}>
-          <option value="">All channels</option>{channels.map(item => <option key={item}>{item}</option>)}</select></Field>
         <Field label="My task status"><select aria-label="Personal task filter" className={field} value={task} onChange={event => setTask(event.target.value)}>
           <option value="">All tasks</option><option value="pending">Pending tasks</option><option value="completed">Completed tasks</option></select></Field>
         <Field label="Programme status"><select aria-label="Production status filter" className={field} value={status} onChange={event => setStatus(event.target.value)}>
@@ -162,8 +164,9 @@ function PersonalWorkspace({ data, employee }: { data: BroadcastData; employee: 
 
 export function EmployeeDashboard() {
   const { employeeCode } = useParams()
-  const data = useStore(broadcastStore, state => state.data)
-  const employee = data && employeeForCode(data.employees, employeeCode ?? '')
+  const workspace = useStore(broadcastStore, state => state.data)
+  const data = useChannelData()
+  const employee = workspace && employeeForCode(workspace.employees, employeeCode ?? '')
   if (!data || !employee) return <section className={`${card} p-4`}>
     <h1 className="text-xl font-semibold">Employee profile unavailable</h1>
     <p className="my-3 text-sm text-neutral-700">Choose a different profile to continue.</p>

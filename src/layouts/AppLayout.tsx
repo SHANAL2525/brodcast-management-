@@ -8,10 +8,12 @@ import { employeeForCode } from '../features/production/workflow'
 import { refreshPaymentAlerts } from '../features/overall/paymentAlerts'
 import { notificationsFor } from '../features/notifications/recipients'
 import { useCurrentInstant } from '../shared/useCurrentInstant'
+import { useChannelData } from '../state/channelData'
 import { storageKey } from '../storage/broadcastStorage'
 import { broadcastStore } from '../state/browserStore'
 import { EmployeeNavigation } from './EmployeeNavigation'
 import { Sidebar, type WorkspaceRole } from './Sidebar'
+import { GlobalChannelSwitcher } from './GlobalChannelSwitcher'
 import { Topbar } from './Topbar'
 
 export interface AdminWorkspaceContext {
@@ -37,7 +39,8 @@ export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [panel, setPanel] = useState<Panel | null>(null)
   const trigger = useRef<HTMLElement | null>(null)
-  const { data, error } = useStore(broadcastStore)
+  const { data: workspace, error } = useStore(broadcastStore)
+  const data = useChannelData()
   const conflict = useStore(broadcastStore, state => state.status === 'ready' && state.conflict === true)
   useEffect(() => {
     window.addEventListener('storage', checkStorage)
@@ -49,16 +52,16 @@ export function AppLayout() {
   }, [])
   const now = useCurrentInstant()
   useEffect(() => {
-    if (role === 'Employee' || !data || conflict) return
+    if (role === 'Employee' || !workspace || conflict) return
     try {
       broadcastStore.commit(current => refreshPaymentAlerts(current, new Date().toISOString()))
     } catch {
       // The shared layout displays storage errors.
     }
-  }, [role, data, now, conflict])
+  }, [role, workspace, now, conflict])
   const notifications = role === 'Admin' && data ? notificationsFor(data.notifications, { kind: 'admin' }).filter(item => !item.resolvedAt) : []
   const code = /^\/employee\/([^/]+)\/?$/.exec(pathname)?.[1]
-  const selectedEmployee = code && data ? employeeForCode(data.employees, code) : undefined
+  const selectedEmployee = code && workspace ? employeeForCode(workspace.employees, code) : undefined
   const unread = selectedEmployee && data
     ? notificationsFor(data.notifications, { kind: 'employee', employeeId: selectedEmployee.id }).filter(item => !item.readAt).length
     : notifications.filter(notification => !notification.readAt).length
@@ -87,7 +90,7 @@ export function AppLayout() {
   const showError = error && <p role="alert" className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-900">{error}{conflict && <button type="button" className="ml-2 font-semibold underline" onClick={() => window.location.reload()}>Reload workspace</button>}</p>
 
   if (pathname === '/' || !/^\/(admin|overall|employee)(?:\/|$)/.test(pathname)) {
-    return <main className="min-h-screen">{showError}<Outlet /></main>
+    return <main className="min-h-screen"><GlobalChannelSwitcher />{showError}<Outlet /></main>
   }
 
   return (
@@ -97,6 +100,7 @@ export function AppLayout() {
         {!selectedEmployee && <Topbar role={role} locationLabel={locationLabel} collapsed={collapsed} mobileOpen={mobileOpen}
           toggleSidebar={() => setCollapsed(value => !value)} toggleMobile={() => setMobileOpen(value => !value)}
           unread={unread} showNotifications={role === 'Admin' ? () => showPanel({ kind: 'notifications' }) : undefined} />}
+        <GlobalChannelSwitcher />
         <main className={selectedEmployee ? 'p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-6' : 'p-3 sm:p-5 xl:p-6'}>
           {showError}
           <Outlet context={{ now, openProgramme: (id: string) => showPanel({ kind: 'programme', id }) } satisfies AdminWorkspaceContext} />

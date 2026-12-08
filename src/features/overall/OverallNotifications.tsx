@@ -1,6 +1,6 @@
 import { Bell, CalendarDays, CheckCheck, Clapperboard, Wallet } from 'lucide-react'
 import { useState } from 'react'
-import { useStore } from 'zustand'
+import { useChannelData } from '../../state/channelData'
 import { broadcastDate, formatBroadcastTime } from '../../shared/time'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { useCurrentInstant } from '../../shared/useCurrentInstant'
@@ -21,22 +21,23 @@ const descriptions: Record<string, string> = {
 }
 
 export function OverallNotifications() {
-  const { data } = useStore(broadcastStore)
+  const data = useChannelData()
   const [filter, setFilter] = useState<(typeof filters)[number][0]>('all')
   const today = broadcastDate(useCurrentInstant())
   const list = notificationsFor(data?.notifications ?? [], { kind: 'overall' }).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const unread = list.filter(item => !item.readAt).length
   const visible = list.filter(item => filter === 'all' || (filter === 'unread' ? !item.readAt : messageCategory(item) === filter))
+  const visibleUnread = visible.filter(item => !item.readAt).length
   function markRead(id?: string) {
     try {
-      broadcastStore.commit(current => markOverallRead(current, new Date().toISOString(), id))
+      broadcastStore.commit(current => markOverallRead(current, new Date().toISOString(), id, new Set(visible.map(item => item.id))))
     } catch {
       // The workspace displays storage errors.
     }
   }
   return <div className="mx-auto max-w-4xl space-y-4">
     <OverallHeading title="Messages" description={unread ? `${unread} unread message${unread === 1 ? '' : 's'}` : 'You are all caught up.'}
-      action={unread > 0 && <button type="button" className="secondary-button inline-flex items-center gap-2" onClick={() => markRead()}><CheckCheck size={17} aria-hidden="true" /> Mark All as Read</button>} />
+      action={visibleUnread > 0 && <button type="button" className="secondary-button inline-flex items-center gap-2" onClick={() => markRead()}><CheckCheck size={17} aria-hidden="true" /> Mark All as Read</button>} />
     <ChoiceBar label="Message filter" choices={filters} selected={filter} choose={setFilter} />
     {!visible.length && <EmptyState title="No messages in this view" description="Choose another filter to see more messages." />}
     {(['Today', 'Yesterday', 'Earlier'] as const).map(group => {

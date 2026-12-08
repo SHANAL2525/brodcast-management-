@@ -70,6 +70,16 @@ Verified on 2026-12-08. TypeScript, ESLint, all 43 Vitest tests, and the product
 - Reran the employee workflow on Vite through all seven production stages and checked the read-only Admin indicators, independent handovers, payment balance, and persisted messages. Overall shooting and production messages opened the related records.
 - Captured the six Overall pages and five additional views using isolated fictional data. Manual stakeholder review, first-time user testing, and physical-device verification remain pending.
 
+## Global channel and payment verification
+
+Verified on 2026-12-08. TypeScript, ESLint, all 50 Vitest tests across seven files, and the production build passed.
+
+- In isolated Chrome storage, switched through Both Channels, APLUS TV, and CHANNEL ONE across Admin, the six Overall pages, the employee selector, and employee work and messages. Verified programme totals, employee counts, the date agenda, payment totals, and unread counts. Navigation and reload preserved the selected scope. Changing scope preserved the workspace records.
+- Verified programme creation defaults, employee assignment restrictions on direct links, and that scoped bulk read actions leave other channels unread.
+- Rejected an overpayment, filled the exact remaining amount, and checked the live remaining balance. The successful full payment closed the form, saved one new transaction, resolved old alerts, and cleared the Admin warning. Production records stayed intact.
+- Reran the full employee workflow with corrections, independent handovers, notification links, and final settlement. Admin retained the red-and-white production indicators.
+- Checked core routes and the switcher at 1440, 768, and 390 px. The isolated scope and payment walkthrough recorded zero browser console or Vite errors and captured ten fictional-data screenshots.
+
 ## Coverage limits
 
 Cross-browser rendering, physical devices, screen-reader testing, production deployment, long-running datasets beyond 500 programmes, and exactly simultaneous cross-tab writes were unverified. The browser walkthroughs covered the priority flows, rather than every possible optional field combination or every assistive technology. The application remains browser-local and suitable for fictional-data demonstrations.

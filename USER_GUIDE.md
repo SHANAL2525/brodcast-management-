@@ -2,6 +2,10 @@
 
 Run `npm.cmd run dev` at the project root and open the address printed by Vite. A fresh browser profile and origin load 15 fictional programmes. The landing page switches between development workspaces. Use fictional employees and financial records for demonstrations.
 
+## Choose a channel
+
+Use **Show channel** at the top of the app. **Both Channels** shows all records you can access. Select **APLUS TV** or **CHANNEL ONE** to narrow the programmes, staff workload, calendar, payments, and messages. The app remembers your choice after refresh. Employees still see only their own assignments. Bulk read actions apply to the messages currently shown.
+
 ## Admin
 
 1. Choose **Admin**. Use the production totals, search, channel, programme type, and production status filters to narrow the matrix. Totals cover the full workspace.
@@ -15,7 +19,7 @@ Run `npm.cmd run dev` at the project root and open the address printed by Vite. 
 2. In **Employees**, use the role buttons or search to find a person. Open **View Employee** for their assignments and work counts, or **Edit Profile** to make changes. Use **List** for a compact directory. When adding a profile, select its role and channels, then save. The app generates a permanent code. Open a profile to see assignments. Edit the active checkbox to activate or deactivate a profile.
 3. In **Programmes**, choose **Add Programme**. Open the form sections in order to enter programme details, choose the team, plan the shoots, and add payment information when needed. Search by employee name or code for each assignment. Supply a shooting count and a local date and time for every shooting. Use **Edit** to update the programme. Open the programme name to review production history. After approval or distribution, the channel and production team are locked.
 4. In **Shooting Calendar**, use Month, Week, Day, or List. Choose a date for the day's agenda. Choose an empty date or **Book Shooting** to open the booking form with that date filled in. Open a scheduled shoot for its producer, location, and notes. Use **Reschedule** when available. The calendar uses Sri Lanka time.
-5. In **Payments**, use the status buttons to focus on overdue, unpaid, or settled balances. Open **Payment History** for the ledger or **Add Payment** to record a transaction. **Table** offers a compact alternative to the cards. The app rejects invalid amounts and overpayments. The agreed balance and the production status are independent.
+5. In **Payments**, start with **To Collect**. The list includes every outstanding balance, with overdue items first. Use **Overdue**, **Fully Paid**, **Non-paid**, or **All Payments** for other views. **Due in the next 7 days** includes today and the following seven days in Sri Lanka time. Open **View Payment History** for the ledger, or **Add Payment** to enter an amount. Check **Balance after this payment** before saving. **Pay Full Remaining Amount** fills the amount for you. **Table** offers a compact alternative to the cards. The app rejects invalid amounts and overpayments. The agreed balance and the production status are independent.
 6. In **Messages**, filter unread items, payment alerts, shooting, or production updates. Open a related record or mark a message as read. **Mark All as Read** updates only your Overall inbox. Resolved payment reminders remain available as historical records.
 
 ## Employee profiles
